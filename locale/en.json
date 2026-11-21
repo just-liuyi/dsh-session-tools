@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Sessions & Workspaces",
+    "description": "Keeps the active workspace first in the sidebar and adds Delete session to every independent session's menu. Deletion stops activity and removes the local log while keeping workspace files."
+  }
+}

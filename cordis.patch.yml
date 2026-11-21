@@ -1,0 +1,10 @@
+# @local/dsh-session-tools bundle patch.
+#
+# One package, two rows: the two utilities keep their own dependency sets and
+# load independently, so a host without the session services still gets the
+# workspace ordering, and the fragile AgentLoop retention only affects deletion.
+- insert:
+    - id: session-lastused
+      name: '@local/dsh-session-tools/lastused'
+    - id: session-delete
+      name: '@local/dsh-session-tools/delete'
