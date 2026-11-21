@@ -1,10 +1,9 @@
 # @local/dsh-session-tools bundle patch.
 #
-# One package, two rows: the two utilities keep their own dependency sets and
-# load independently, so a host without the session services still gets the
-# workspace ordering, and the fragile AgentLoop retention only affects deletion.
+# One row whose `name` is the package name: the client-modules scan reconciles
+# browser modules by Loader entry name, so a subpath row would not resolve this
+# package's `dsh.client` declaration. The two features still initialize
+# independently inside `apply` (see index.js).
 - insert:
-    - id: session-lastused
-      name: '@local/dsh-session-tools/lastused'
-    - id: session-delete
-      name: '@local/dsh-session-tools/delete'
+    - id: session-tools
+      name: '@local/dsh-session-tools'

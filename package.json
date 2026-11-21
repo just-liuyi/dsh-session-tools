@@ -1,18 +1,17 @@
 {
   "name": "@local/dsh-session-tools",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "description": "会话与工作区：活跃工作区自动置顶 + 删除单个会话 · Sessions & Workspaces: promote the active workspace and delete one session",
   "exports": {
-    ".": "./lastused.js",
-    "./lastused": "./lastused.js",
-    "./delete": "./delete.js",
+    ".": "./index.js",
     "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
   "files": [
+    "index.js",
     "lastused.js",
     "delete.js",
     "deletion.js",
