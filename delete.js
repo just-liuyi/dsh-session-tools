@@ -47,7 +47,7 @@ export function installDeletion(ctx) {
     if (handles.get(agent.id)?.agent === agent) handles.delete(agent.id)
   })
 
-  const remove = createDeletion(ctx, handles)
+  const remove = createDeletion(ctx, handles, services)
   ctx.effect(() => ctx.provide('localSessionDeletion', { remove }), 'session-tools: shared operation')
 
   ctx.effect(() => webServer.register({
