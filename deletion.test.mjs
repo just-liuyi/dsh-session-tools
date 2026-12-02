@@ -30,18 +30,29 @@ test('rejects an unverified storage path before unlinking', async () => {
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 
+// The real plugin injects only `workspaceRegistry`; deletion receives soft-resolved services
+// plus a ctx used solely for `emit`. These fakes mirror that shape.
+const fakeCtx = { emit() {} };
+
 test('an existing agent without its owned disposer is refused before archival', async () => {
   let archived = false;
   const live = { id: 'existing', session: { header: { id: 'existing' } } };
-  const ctx = { agents: { get: () => live }, sessionPersistence: { stat: async () => ({ header: live.session.header }) }, workspaceRegistry: { archiveSession: async () => { archived = true; } } };
-  await assert.rejects(createDeletion(ctx, new Map())('existing'), /Restart DeepSeek Harness/);
+  const services = { agents: { get: () => live }, sessions: { get: () => undefined }, sessionPersistence: { stat: async () => ({ header: live.session.header }) }, sessionQuery: {}, workspaceRegistry: { archiveSession: async () => { archived = true; } } };
+  await assert.rejects(createDeletion(fakeCtx, new Map(), services)('existing'), /Restart DeepSeek Harness/);
   assert.equal(archived, false);
 });
 
 test('missing sessions delete idempotently; subagent sessions are refused', async () => {
-  const ctx = { agents: { get: () => undefined }, sessionPersistence: { stat: async id => id === 'child' ? { header: { id, origin: 'subagent' } } : undefined } };
-  const remove = createDeletion(ctx, new Map());
+  const services = { agents: { get: () => undefined }, sessions: { get: () => undefined }, sessionPersistence: { stat: async id => id === 'child' ? { header: { id, origin: 'subagent' } } : undefined }, sessionQuery: {}, workspaceRegistry: {} };
+  const remove = createDeletion(fakeCtx, new Map(), services);
   assert.equal((await remove('gone')).alreadyAbsent, true);
   await assert.rejects(remove('child'), /independent sessions/);
   await assert.rejects(remove(''), /Invalid session id/);
+});
+
+test('deletion never reads services off the injection-checked context', async () => {
+  // A context whose service properties all throw, like Cordis does for non-injected names.
+  const guarded = new Proxy({ emit() {} }, { get(target, key) { if (key in target) return target[key]; throw new Error(`cannot get property "${String(key)}" without inject`); } });
+  const services = { agents: { get: () => undefined }, sessions: { get: () => undefined }, sessionPersistence: { stat: async () => undefined }, sessionQuery: {}, workspaceRegistry: {} };
+  await assert.doesNotReject(createDeletion(guarded, new Map(), services)('absent-session'));
 });
